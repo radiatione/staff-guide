@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radiation Services | Staff Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--yellow:#FFFF00;--black:#000;--radius:0.75rem;}
+::selection{background:var(--yellow);color:#000;}
+html{scroll-behavior:smooth;}
+body{background:#000;color:var(--yellow);font-family:'JetBrains Mono',monospace;overflow-x:hidden;min-height:100vh;}
+h1,h2,h3,h4,h5,h6{font-family:'Orbitron',sans-serif;}
+
+/* SCROLL PROGRESS */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--yellow);box-shadow:0 0 8px var(--yellow);z-index:100;width:0%;transform-origin:left;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;background:rgba(0,0,0,0.85);border-bottom:1px solid rgba(255,255,0,0.3);z-index:50;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(10px);opacity:0;transform:translateY(-60px);}
+.nav-left{display:flex;align-items:center;gap:16px;}
+.nav-logo-wrap{width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0;}
+.nav-logo-wrap img{width:100%;height:100%;object-fit:cover;}
+.nav-brand{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:0.2em;display:none;}
+@media(min-width:640px){.nav-brand{display:inline-block;}}
+
+/* TAB BUTTONS */
+.tab-nav{display:flex;gap:8px;}
+.tab-btn{border:2px solid var(--yellow);padding:8px 20px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;background:#000;color:var(--yellow);cursor:pointer;border-radius:var(--radius);transition:all 0.2s ease;}
+.tab-btn:hover,.tab-btn.active{background:var(--yellow);color:#000;box-shadow:0 0 10px var(--yellow),0 0 20px var(--yellow),0 0 40px var(--yellow);}
+.tab-btn.active{animation:glitch 0.3s cubic-bezier(.25,.46,.45,.94) both;}
+@keyframes glitch{0%{transform:translateX(0);text-shadow:none;}20%{transform:translateX(-2px);text-shadow:2px 0 red,-2px 0 cyan;}40%{transform:translateX(2px);text-shadow:-2px 0 red,2px 0 cyan;}60%{transform:translateX(-2px);text-shadow:2px 0 red,-2px 0 cyan;}80%{transform:translateX(2px);text-shadow:-2px 0 red,2px 0 cyan;}100%{transform:translateX(0);text-shadow:none;}}
+
+/* BACKGROUND GRID */
+.grid-bg{position:fixed;top:0;left:0;width:200vw;height:200vh;background-size:40px 40px;background-image:linear-gradient(to right,rgba(255,255,0,0.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,0,0.05) 1px,transparent 1px);pointer-events:none;z-index:-1;transform:translate(-50vw,-50vh);animation:shiftGrid 20s linear infinite;}
+@keyframes shiftGrid{0%{transform:translate(-50vw,-50vh);}100%{transform:translate(calc(-50vw + 40px),calc(-50vh + 40px));}}
+
+/* SCAN LINE */
+.scan-line{position:fixed;top:0;left:0;width:100%;height:3px;background:var(--yellow);opacity:0.15;box-shadow:0 0 10px var(--yellow),0 0 5px var(--yellow);pointer-events:none;z-index:50;animation:scan 8s linear infinite;}
+@keyframes scan{0%{transform:translateY(-100vh);}100%{transform:translateY(100vh);}}
+
+/* NOISE */
+.noise-overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:40;opacity:0.03;background:url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)"/%3E%3C/svg%3E');}
+
+/* FLOAT + GLOW */
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.float-anim{animation:float 3s ease-in-out infinite;}
+.logo-glow{filter:drop-shadow(0 0 12px var(--yellow)) drop-shadow(0 0 24px var(--yellow));}
+
+/* PARTICLES */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+@keyframes particleFloat{0%{transform:translateY(100vh) scale(1);opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{transform:translateY(-10vh) scale(0.5);opacity:0;}}
+.particle{position:absolute;bottom:0;border-radius:50%;background:var(--yellow);animation:particleFloat linear infinite;will-change:transform,opacity;}
+
+/* ENERGY BEAMS */
+#beams{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+@keyframes beamSlide{0%{transform:translateX(-100%);opacity:0;}5%{opacity:1;}95%{opacity:1;}100%{transform:translateX(100vw);opacity:0;}}
+.beam{position:absolute;left:0;height:1px;background:linear-gradient(to right,transparent,var(--yellow),transparent);opacity:0;will-change:transform,opacity;animation:beamSlide linear infinite;}
+.beam-1{top:22%;animation-duration:7s;animation-delay:0s;width:25vw;}
+.beam-2{top:55%;animation-duration:11s;animation-delay:3.5s;width:35vw;}
+.beam-3{top:78%;animation-duration:9s;animation-delay:7s;width:20vw;}
+
+/* ORBS */
+@keyframes orbDrift{0%{transform:translate(0,0);}33%{transform:translate(40px,-30px);}66%{transform:translate(-20px,50px);}100%{transform:translate(0,0);}}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;will-change:transform;animation:orbDrift ease-in-out infinite;}
+.orb-1{width:500px;height:500px;top:-100px;left:-150px;background:rgba(255,255,0,0.04);animation-duration:18s;}
+.orb-2{width:400px;height:400px;top:40%;right:-120px;background:rgba(255,255,0,0.035);animation-duration:24s;animation-delay:-8s;}
+.orb-3{width:350px;height:350px;bottom:-80px;left:30%;background:rgba(255,255,0,0.03);animation-duration:20s;animation-delay:-14s;}
+
+/* CARD SHIMMER */
+@keyframes shimmerSlide{0%{transform:translateX(-100%) skewX(-15deg);}100%{transform:translateX(350%) skewX(-15deg);}}
+
+/* HERO GLOW */
+@keyframes heroGlowPulse{0%,100%{text-shadow:0 0 8px rgba(255,255,0,0.5);}50%{text-shadow:0 0 22px rgba(255,255,0,0.9),0 0 40px rgba(255,255,0,0.4);}}
+.hero-glow{animation:heroGlowPulse 3s ease-in-out infinite;}
+
+/* CURSOR BLINK */
+@keyframes cursorBlink{0%,100%{opacity:1;}50%{opacity:0;}}
+#cursor{animation:cursorBlink 0.8s step-end infinite;}
+
+/* LAYOUT */
+main{padding-top:96px;padding-bottom:80px;max-width:80rem;margin:0 auto;padding-left:24px;padding-right:24px;display:flex;flex-direction:column;gap:96px;}
+
+/* HERO */
+.hero-section{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-top:40px;}
+.hero-logo-wrap{width:208px;height:208px;border-radius:50%;overflow:hidden;margin:0 auto;border:2px solid rgba(255,255,0,0.4);}
+@media(min-width:768px){.hero-logo-wrap{width:288px;height:288px;}}
+.hero-logo-wrap img{width:100%;height:100%;object-fit:cover;}
+.hero-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(1.8rem,5vw,4.5rem);line-height:1.1;text-transform:uppercase;color:var(--yellow);margin-bottom:24px;max-width:900px;min-height:120px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;}
+.hero-subtitle{font-size:1.1rem;color:rgba(255,255,0,0.8);margin-bottom:48px;max-width:40rem;}
+.scroll-indicator{margin-top:64px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.scroll-indicator span{font-size:0.625rem;text-transform:uppercase;letter-spacing:0.3em;color:rgba(255,255,0,0.4);}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,rgba(255,255,0,0.6),transparent);animation:scrollBounce 1.6s ease-in-out infinite;}
+@keyframes scrollBounce{0%,100%{transform:translateY(0);opacity:0.5;}50%{transform:translateY(10px);opacity:1;}}
+
+/* SECTION HEADINGS */
+.section-heading{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(1.5rem,3vw,2.25rem);text-transform:uppercase;border-left:4px solid var(--yellow);padding-left:16px;margin-bottom:48px;overflow:hidden;}
+.section-heading .char{display:inline-block;opacity:0;transform:translateY(20px);filter:blur(6px);transition:opacity 0.3s ease,transform 0.3s ease,filter 0.3s ease;}
+.section-heading.revealed .char{opacity:1;transform:translateY(0);filter:blur(0);}
+
+/* DIVIDERS */
+.divider{height:1px;background:linear-gradient(to right,transparent,var(--yellow),transparent);transform:scaleX(0);transform-origin:left;}
+.divider.from-right{transform-origin:right;}
+
+/* COMMAND CARDS */
+.commands-grid{display:flex;flex-direction:column;gap:16px;}
+.command-card{border:1px solid rgba(255,255,0,0.3);background:rgba(0,0,0,0.6);padding:20px 24px;border-radius:12px;display:flex;align-items:flex-start;gap:20px;position:relative;overflow:hidden;cursor:default;transition:border-color 0.3s,background 0.3s,box-shadow 0.3s;}
+.command-card::before{content:'';position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,0,0.06),transparent);pointer-events:none;z-index:1;animation:shimmerSlide 4s ease-in-out infinite;will-change:transform;}
+.command-card:hover{border-color:rgba(255,255,0,0.7);background:rgba(255,255,0,0.04);box-shadow:0 0 20px rgba(255,255,0,0.15);}
+.command-badge{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;color:#000;background:var(--yellow);padding:4px 12px;border-radius:6px;white-space:nowrap;flex-shrink:0;align-self:flex-start;margin-top:2px;transition:box-shadow 0.3s;}
+.command-card:hover .command-badge{box-shadow:0 0 12px var(--yellow);}
+.command-badge.admin{background:#ff6600;color:#000;}
+.command-text{display:flex;flex-direction:column;gap:4px;}
+.command-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:0.9rem;color:var(--yellow);}
+.command-desc{font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:rgba(255,255,0,0.65);line-height:1.5;}
+.command-tag{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:rgba(255,255,0,0.4);text-transform:uppercase;letter-spacing:0.15em;margin-top:4px;}
+.command-tag.admin{color:rgba(255,100,0,0.6);}
+
+/* ADMIN DIVIDER */
+.admin-label{font-family:'Orbitron',sans-serif;font-size:0.7rem;color:rgba(255,255,0,0.5);text-transform:uppercase;letter-spacing:0.3em;margin-bottom:12px;margin-top:24px;display:flex;align-items:center;gap:12px;}
+.admin-label::before,.admin-label::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,0,0.3));}
+.admin-label::after{background:linear-gradient(to left,transparent,rgba(255,255,0,0.3));}
+
+/* RULES */
+.rules-section{display:flex;flex-direction:column;gap:0;}
+.rules-category{margin-bottom:32px;}
+.category-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;color:var(--yellow);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.category-title::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(255,255,0,0.4),transparent);}
+
+.rule-item{border:1px solid rgba(255,255,0,0.2);border-radius:12px;margin-bottom:10px;overflow:hidden;transition:border-color 0.3s;cursor:pointer;position:relative;}
+.rule-item:hover{border-color:rgba(255,255,0,0.5);}
+.rule-item.expanded{border-color:rgba(255,255,0,0.7);}
+.rule-header{padding:16px 20px;display:flex;align-items:center;gap:16px;transition:background 0.3s;user-select:none;}
+.rule-item:hover .rule-header{background:rgba(255,255,0,0.03);}
+.rule-item.expanded .rule-header{background:rgba(255,255,0,0.06);}
+.rule-icon{width:36px;height:36px;border-radius:8px;background:rgba(255,255,0,0.1);border:1px solid rgba(255,255,0,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;transition:background 0.3s,border-color 0.3s,transform 0.2s;}
+.rule-item:hover .rule-icon{background:rgba(255,255,0,0.2);border-color:var(--yellow);}
+.rule-item.expanded .rule-icon{background:var(--yellow);border-color:var(--yellow);transform:scale(1.1);}
+.rule-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:0.9rem;color:var(--yellow);flex:1;}
+.rule-chevron{width:20px;height:20px;stroke:rgba(255,255,0,0.5);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;transition:transform 0.4s cubic-bezier(0.4,0,0.2,1),stroke 0.3s;}
+.rule-item.expanded .rule-chevron{transform:rotate(180deg);stroke:var(--yellow);}
+.rule-body{max-height:0;overflow:hidden;transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1);}
+.rule-item.expanded .rule-body{max-height:200px;}
+.rule-body-inner{padding:0 20px 18px 72px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:rgba(255,255,0,0.7);line-height:1.65;}
+
+/* RIPPLE */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,0,0.2);transform:scale(0);animation:rippleAnim 0.6s linear;pointer-events:none;}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0;}}
+
+/* TIP CARD */
+.tip-card{border:1px solid rgba(255,255,0,0.35);background:rgba(255,255,0,0.04);padding:20px 24px;border-radius:12px;border-left:4px solid var(--yellow);font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:rgba(255,255,0,0.85);line-height:1.7;margin-bottom:16px;}
+.tip-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:0.8rem;color:var(--yellow);margin-bottom:8px;letter-spacing:0.1em;}
+
+/* WARNING CARD */
+.warning-card{border:1px solid rgba(255,100,0,0.5);background:rgba(255,60,0,0.05);padding:20px 24px;border-radius:12px;border-left:4px solid #ff6600;font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:rgba(255,150,50,0.9);line-height:1.6;margin-top:16px;}
+.warning-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:0.85rem;color:#ff6600;margin-bottom:8px;letter-spacing:0.1em;}
+
+/* FOOTER */
+footer{background:#000;border-top:1px solid rgba(255,255,0,0.3);padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;position:relative;z-index:10;}
+.footer-logo{width:36px;height:36px;border-radius:50%;overflow:hidden;opacity:0.4;animation:footerSpin 22s linear infinite;}
+.footer-logo img{width:100%;height:100%;object-fit:cover;}
+@keyframes footerSpin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+footer p{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:rgba(255,255,0,0.5);text-transform:uppercase;letter-spacing:0.2em;text-align:center;}
+
+/* HIDDEN */
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div class="grid-bg"></div>
+<div class="scan-line"></div>
+<div class="noise-overlay"></div>
+<div id="particles"></div>
+<div id="beams">
+  <div class="beam beam-1"></div>
+  <div class="beam beam-2"></div>
+  <div class="beam beam-3"></div>
+</div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<nav id="nav">
+  <div class="nav-left">
+    <div class="nav-logo-wrap float-anim logo-glow">
+      <img src="https://cdn.discordapp.com/attachments/1499806488800137406/1499815312646996149/radiation_logo.jpg?ex=69f62b5b&is=69f4d9db&hm=bae7d3950cc84648a1b8e335e14eb56ec4e791df8dc84bc9585a7c984044ec4a" alt="Radiation Services">
+    </div>
+    <span class="nav-brand">RADIATION</span>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('commands',this)">Commands</button>
+    <button class="tab-btn" onclick="switchTab('rules',this)">Staff Rules</button>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero-section">
+    <div id="hero-logo" style="margin-bottom:48px;opacity:0;transform:scale(0.6) rotate(-8deg);">
+      <div class="hero-logo-wrap float-anim logo-glow">
+        <img src="https://cdn.discordapp.com/attachments/1499806488800137406/1499815312646996149/radiation_logo.jpg?ex=69f62b5b&is=69f4d9db&hm=bae7d3950cc84648a1b8e335e14eb56ec4e791df8dc84bc9585a7c984044ec4a" alt="Radiation Services">
+      </div>
+    </div>
+    <h1 class="hero-title hero-glow"><span id="typewriter-text"></span><span id="cursor">_</span></h1>
+    <p class="hero-subtitle" id="hero-subtitle" style="opacity:0;transform:translateY(16px);">Everything you need to handle tickets like a pro.</p>
+    <div class="scroll-indicator" id="scroll-indicator" style="opacity:0;">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="divider" id="div1"></div>
+
+  <!-- COMMANDS TAB -->
+  <div id="tab-commands" class="tab-content active">
+    <section>
+      <h2 class="section-heading">Commands</h2>
+      <div class="commands-grid">
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,claim</div>
+          <div class="command-text">
+            <span class="command-name">Claim Ticket</span>
+            <span class="command-desc">Use this to take a ticket. It tells the team you are working on it.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,send [message]</div>
+          <div class="command-text">
+            <span class="command-name">Send Message</span>
+            <span class="command-desc">Use this to talk to the person who opened the ticket.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,sendfile</div>
+          <div class="command-text">
+            <span class="command-name">Send File</span>
+            <span class="command-desc">Use this to send pictures or files to the person.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,unclaim</div>
+          <div class="command-text">
+            <span class="command-name">Unclaim Ticket</span>
+            <span class="command-desc">Use this to give the ticket back if you can't finish it or have to leave.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,close</div>
+          <div class="command-text">
+            <span class="command-name">Close Ticket</span>
+            <span class="command-desc">Use this when the ticket is done and fixed.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,deny [reason]</div>
+          <div class="command-text">
+            <span class="command-name">Deny Request</span>
+            <span class="command-desc">Use this to say no to a request. You must tell them why.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,ghost</div>
+          <div class="command-text">
+            <span class="command-name">Ghost Ticket</span>
+            <span class="command-desc">Use this to delete spam tickets. The person will not get a message.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,pings on</div>
+          <div class="command-text">
+            <span class="command-name">Enable Pings</span>
+            <span class="command-desc">Use this when you start your shift to get alerts.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge">,pings off</div>
+          <div class="command-text">
+            <span class="command-name">Disable Pings</span>
+            <span class="command-desc">Use this when you finish your shift so you don't get alerts.</span>
+            <span class="command-tag">Staff</span>
+          </div>
+        </div>
+
+        <div class="admin-label">Admin Only</div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge admin">,run modmail</div>
+          <div class="command-text">
+            <span class="command-name">Run Modmail</span>
+            <span class="command-desc">Used by Admins to start the bot.</span>
+            <span class="command-tag admin">Admin</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge admin">,stop modmail</div>
+          <div class="command-text">
+            <span class="command-name">Stop Modmail</span>
+            <span class="command-desc">Used by Admins to turn the bot off.</span>
+            <span class="command-tag admin">Admin</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge admin">,run autoad</div>
+          <div class="command-text">
+            <span class="command-name">Run Auto-Ad</span>
+            <span class="command-desc">Used by admins to start the auto advertising bot.</span>
+            <span class="command-tag admin">Admin</span>
+          </div>
+        </div>
+
+        <div class="command-card" style="opacity:0;transform:translateY(40px);">
+          <div class="command-badge admin">,stop autoad</div>
+          <div class="command-text">
+            <span class="command-name">Stop Auto-Ad</span>
+            <span class="command-desc">Used by admins to pause the auto advertising bot.</span>
+            <span class="command-tag admin">Admin</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- RULES TAB -->
+  <div id="tab-rules" class="tab-content">
+    <section>
+      <h2 class="section-heading">Staff Rules</h2>
+      <div class="rules-section">
+
+        <div class="rules-category">
+          <div class="category-title">How to Act — Professionalism</div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">🗣</div>
+              <span class="rule-title">Talk Clean</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">Do not use bad words, slang, or emojis in tickets.</div></div>
+          </div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">😤</div>
+              <span class="rule-title">Stay Calm</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">Even if a user is being mean, stay nice and helpful.</div></div>
+          </div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">🚫</div>
+              <span class="rule-title">No Fights</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">Never argue with a user or other staff members in public.</div></div>
+          </div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">✍</div>
+              <span class="rule-title">Use Proper English</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">Use clear words and check your spelling so users can understand you easily.</div></div>
+          </div>
+        </div>
+
+        <div class="rules-category">
+          <div class="category-title">Work Rules</div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">🎯</div>
+              <span class="rule-title">Don't Guess</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">If you don't know the answer to a question, ask an Admin instead of making something up.</div></div>
+          </div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">✅</div>
+              <span class="rule-title">Finish the Job</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">Once you use ,claim, you are responsible for that person until the ticket is closed.</div></div>
+          </div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">📋</div>
+              <span class="rule-title">Log Everything</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">If something weird happens in a ticket, take a screenshot and tell a Senior Staff member.</div></div>
+          </div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">⚡</div>
+              <span class="rule-title">Stay Active</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">If you are on the server but not working, you must use ,pings off.</div></div>
+          </div>
+
+          <div class="rule-item" onclick="toggleRule(this,event)">
+            <div class="rule-header">
+              <div class="rule-icon">🔒</div>
+              <span class="rule-title">Respect Privacy</span>
+              <svg class="rule-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="rule-body"><div class="rule-body-inner">Never share info from a ticket with people who are not on the staff team.</div></div>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-title">💡 Golden Rule</div>
+          When in doubt, use common sense. When really in doubt, ping a higher up.
+        </div>
+
+        <div class="warning-card">
+          <div class="warning-title">⚠ WARNING</div>
+          If you get caught leaking any of this, you will be terminated from Radiation Services along with all of your alts.
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <div class="divider from-right" id="div2"></div>
+</main>
+
+<footer>
+  <div class="footer-logo logo-glow">
+    <img src="https://cdn.discordapp.com/attachments/1499806488800137406/1499815312646996149/radiation_logo.jpg?ex=69f62b5b&is=69f4d9db&hm=bae7d3950cc84648a1b8e335e14eb56ec4e791df8dc84bc9585a7c984044ec4a" alt="Logo">
+  </div>
+  <p>☢ 2025 Radiation Services — Staff Guide. All Rights Reserved.</p>
+  <p>Confidential — For Staff Use Only</p>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ── PARTICLES ──────────────────────────────────────────
+(function(){
+  var pc=document.getElementById('particles');
+  for(var i=0;i<28;i++){
+    var p=document.createElement('div');
+    p.className='particle';
+    p.style.left=((i*3.7+Math.sin(i)*15+50)%100)+'%';
+    var sz=((i%3)+1.5)+'px';
+    p.style.width=sz;p.style.height=sz;
+    p.style.opacity=0.15+(i%5)*0.06;
+    p.style.animationDuration=(12+(i%8)*2)+'s';
+    p.style.animationDelay='-'+((i*1.3)%10)+'s';
+    pc.appendChild(p);
+  }
+})();
+
+// ── SCROLL PROGRESS ──────────────────────────────────
+window.addEventListener('scroll',function(){
+  var d=document.documentElement;
+  document.getElementById('progress-bar').style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';
+},{passive:true});
+
+// ── TYPEWRITER ───────────────────────────────────────
+var texts={commands:'RADIATION SERVICES | STAFF GUIDE',rules:'RADIATION SERVICES | STAFF RULES'};
+var currentTab='commands';
+var tw=document.getElementById('typewriter-text');
+var ti=0,typeTimer;
+function startTypewriter(tab){
+  clearInterval(typeTimer);
+  tw.textContent='';
+  ti=0;
+  var full=texts[tab]||texts.commands;
+  typeTimer=setInterval(function(){
+    if(ti<full.length){tw.textContent+=full[ti++];}
+    else{clearInterval(typeTimer);}
+  },45);
+}
+startTypewriter('commands');
+
+// ── SUBTITLE TEXT ────────────────────────────────────
+var subtitles={commands:'Everything you need to handle tickets like a pro.',rules:'The rules that keep Radiation Services running smoothly.'};
+
+// ── MOUSE PARALLAX ───────────────────────────────────
+var heroLogo=document.getElementById('hero-logo');
+window.addEventListener('mousemove',function(e){
+  var x=(e.clientX/window.innerWidth-0.5)*36;
+  var y=(e.clientY/window.innerHeight-0.5)*24;
+  heroLogo.style.transform='translate('+x+'px,'+y+'px)';
+},{passive:true});
+
+// ── NAV ENTRANCE ─────────────────────────────────────
+gsap.to('#nav',{opacity:1,y:0,duration:0.7,ease:'power2.out',delay:0.1});
+
+// ── HERO ENTRANCE ────────────────────────────────────
+gsap.to('#hero-logo',{opacity:1,scale:1,rotation:0,duration:1,ease:'back.out(1.7)',delay:0.2});
+gsap.to('#hero-subtitle',{opacity:1,y:0,duration:0.7,delay:0.75});
+gsap.to('#scroll-indicator',{opacity:1,duration:0.6,delay:1.6});
+
+// ── SECTION HEADINGS ─────────────────────────────────
+function initHeadings(){
+  document.querySelectorAll('.section-heading').forEach(function(heading){
+    if(heading.dataset.inited) return;
+    heading.dataset.inited='1';
+    var text=heading.textContent;
+    heading.innerHTML=text.split('').map(function(c){
+      return '<span class="char">'+(c===' '?'&nbsp;':c)+'</span>';
+    }).join('');
+    ScrollTrigger.create({
+      trigger:heading,start:'top 85%',once:true,
+      onEnter:function(){
+        heading.querySelectorAll('.char').forEach(function(ch,i){ch.style.transitionDelay=(i*0.035)+'s';});
+        heading.classList.add('revealed');
+      }
+    });
+  });
+}
+initHeadings();
+
+// ── COMMAND CARD ANIMATIONS ──────────────────────────
+function initCommandCards(){
+  document.querySelectorAll('.command-card').forEach(function(card,i){
+    if(card.dataset.inited) return;
+    card.dataset.inited='1';
+    gsap.to(card,{opacity:1,y:0,duration:0.5,ease:'power2.out',
+      scrollTrigger:{trigger:card,start:'top 92%',once:true}
+    });
+  });
+}
+initCommandCards();
+
+// ── DIVIDERS ─────────────────────────────────────────
+gsap.to('#div1',{scaleX:1,duration:1,ease:'power2.out',
+  scrollTrigger:{trigger:'#div1',start:'top 90%',once:true}});
+gsap.to('#div2',{scaleX:1,duration:1,ease:'power2.out',transformOrigin:'right',
+  scrollTrigger:{trigger:'#div2',start:'top 90%',once:true}});
+
+// ── TAB SWITCHING ────────────────────────────────────
+function switchTab(tab, btn){
+  currentTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(function(c){c.classList.remove('active');});
+  document.getElementById('tab-'+tab).classList.add('active');
+
+  // Update subtitle
+  document.getElementById('hero-subtitle').textContent=subtitles[tab]||subtitles.commands;
+
+  // Restart typewriter
+  startTypewriter(tab);
+
+  // Scroll to top
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  // Re-init animations for newly shown tab
+  setTimeout(function(){
+    ScrollTrigger.refresh();
+    initHeadings();
+    if(tab==='commands') initCommandCards();
+  },100);
+}
+
+// ── RULE ACCORDION + RIPPLE ──────────────────────────
+function toggleRule(item, e){
+  // Ripple
+  var rect=item.getBoundingClientRect();
+  var size=Math.max(rect.width,rect.height);
+  var x=e.clientX-rect.left-size/2;
+  var y=e.clientY-rect.top-size/2;
+  var ripple=document.createElement('span');
+  ripple.className='ripple';
+  ripple.style.width=ripple.style.height=size+'px';
+  ripple.style.left=x+'px';
+  ripple.style.top=y+'px';
+  item.appendChild(ripple);
+  setTimeout(function(){ripple.remove();},700);
+
+  // Toggle
+  var wasOpen=item.classList.contains('expanded');
+  // Close all
+  document.querySelectorAll('.rule-item.expanded').forEach(function(r){r.classList.remove('expanded');});
+  // Open clicked if it was closed
+  if(!wasOpen) item.classList.add('expanded');
+}
+</script>
+</body>
+</html>
